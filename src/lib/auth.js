@@ -36,9 +36,14 @@ export async function createSession(userId) {
   });
 }
 
-export async function getCurrentUser() {
-  const cookieStore = await cookies();
-  const token = cookieStore.get(COOKIE_NAME)?.value;
+export async function getCurrentUser(tokenFromRequest) {
+  let token = tokenFromRequest;
+
+  // Existing dashboard/server-component calls can still use cookies().
+  if (token === undefined) {
+    const cookieStore = await cookies();
+    token = cookieStore.get(COOKIE_NAME)?.value;
+  }
 
   if (!token) return null;
 
@@ -49,9 +54,9 @@ export async function getCurrentUser() {
 
     await connectDB();
 
-   const user = await User.findById(payload.sub).select(
-  "_id name firstName lastName email username profilePhoto role"
-);
+    const user = await User.findById(payload.sub).select(
+      "_id name firstName lastName email username profilePhoto role"
+    );
 
     return user;
   } catch {
