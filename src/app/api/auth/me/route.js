@@ -1,9 +1,13 @@
 
 import { NextResponse } from "next/server";
+import { connection } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 
 export async function GET() {
   try {
+    // Ensure cookies are accessed at request time, not during prerendering.
+    await connection();
+
     const user = await getCurrentUser();
 
     if (!user) {
